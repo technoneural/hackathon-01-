@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KaamNexa — Gemini AI Workbench</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #f97316;
+      --green: #22c55e;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 24px;
+      border-bottom: 1px solid var(--border);
+      background: #0b1220;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .brand { font-size: 1.25rem; font-weight: 700; }
+    .brand span { color: var(--accent); }
+    .status-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      background: var(--panel);
+      border: 1px solid var(--border);
+    }
+    .status-live { border-color: var(--green); color: #86efac; }
+    .status-err { border-color: var(--red); color: #fca5a5; }
+    main { max-width: 1000px; margin: 24px auto; padding: 0 16px; }
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .tab-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+    }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin: 12px 0 6px; }
+    input, textarea, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 640px) { .row { grid-template-columns: 1fr; } }
+    button.primary {
+      margin-top: 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    pre {
+      margin-top: 16px;
+      background: #0b1220;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      font-size: 0.88rem;
+    }
+    .note { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">Kaam<span>Nexa</span> — Gemini AI Engine</div>
+    <div id="statusBadge" class="status-pill">Checking Gemini status...</div>
+  </header>
+  <main>
+    <div class="tabs" id="tabs"></div>
+    <div class="card">
+      <h2 id="panelTitle" style="margin-top:0"></h2>
+      <p id="panelDesc" class="note"></p>
+      <div id="formContainer"></div>
+      <button id="submitBtn" class="primary">Run via Secure Backend</button>
+      <pre id="outputBox">Results will appear here...</pre>
+    </div>
+  </main>
+
+  <script>
+    const PANELS = [
+      {
+        id: "match",
+        label: "Smart Job Matching",
+        endpoint: "/api/jobs/match",
+        desc: "Gemini extracts skill/category criteria; real workers are filtered from SQLite.",
+        fields: [
+          { name: "customer_query", label: "Customer Requirement", type: "textarea", value: "Mujhe ghar ka fan aur switch theek karwana hai." },
+          { name: "city", label: "City (optional)", type: "text", value: "Indore" }
+        ]
+      },
+      {
+        id: "jobgen",
+        label: "Job Description",
+        endpoint: "/api/jobs/generate",
+        desc: "Converts simple Hindi requirements into a structured JSON job posting.",
+        fields: [
+          { name: "raw_input", label: "Hindi / Simple Input", type: "textarea", value: "Indore Vijay Nagar me 2 bedroom ka ceiling fan slow chal raha hai aur ek switch board jal gaya hai." },
+          { name: "language", label: "Language", type: "select", options: ["hi", "en"], value: "hi" }
+        ]
+      },
+      {
+        id: "hunar",
+        label: "Worker Hunar Card",
+        endpoint: "/api/workers/hunar-card",
+        desc: "Builds a structured Hunar Card from a worker's short description.",
+        fields: [
+          { name: "worker_name", label: "Worker Name", type: "text", value: "Rajesh Verma" },
+          { name: "raw_description", label: "Skill & Experience", type: "textarea", value: "Main 5 saal se painting ka kaam karta hu." },
+          { name: "city", label: "City", type: "text", value: "Indore" },
+          { name: "area", label: "Area", type: "text", value: "Palasia" },
+          { name: "preferred_language", label: "Language", type: "select", options: ["hi", "en"], value: "hi" }
+        ]
+      },
+      {
+        id: "cost",
+        label: "Cost Estimation",
+        endpoint: "/api/cost/estimate",
+        desc: "Uses local pricing data only; marks unavailable if no rate card matches.",
+        fields: [
+          { name: "work_description", label: "Work Description", type: "textarea", value: "Ceiling fan aur switchboard repair karwana hai" },
+          { name: "city", label: "City", type: "text", value: "Indore" },
+          { name: "language", label: "Language", type: "select", options: ["hi", "en"], value: "hi" }
+        ]
+      },
+      {
+        id: "voice",
+        label: "Voice & Language Help",
+        endpoint: "/api/assistant/language",
+        desc: "Explains KaamNexa registration, applications, and jobs in simple Hindi/English.",
+        fields: [
+          { name: "query", label: "Worker Question", type: "textarea", value: "KaamNexa par apna Hunar Card banakar kaam ke liye apply kaise kare?" },
+          { name: "context_type", label: "Context", type: "select", options: ["platform_help", "job_explanation", "registration_help", "application_help"], value: "registration_help" },
+          { name: "language", label: "Language", type: "select", options: ["hi", "en"], value: "hi" }
+        ]
+      },
+      {
+        id: "chai",
+        label: "Kaam Ki Chai",
+        endpoint: "/api/assistant/kaam-ki-chai",
+        desc: "Friendly AI mentor for finding work, skill growth, and customer communication.",
+        fields: [
+          { name: "question", label: "Ask Kaam Ki Chai", type: "textarea", value: "Customer se sahi tarike se baat karke kaam kaise pakka kare?" },
+          { name: "topic", label: "Topic", type: "select", options: ["finding_work", "skill_development", "customer_communication", "profile_improvement", "job_descriptions", "general"], value: "customer_communication" },
+          { name: "language", label: "Language", type: "select", options: ["hi", "en"], value: "hi" }
+        ]
+      },
+      {
+        id: "basicphone",
+        label: "Keypad Phone IVR",
+        endpoint: "/api/basic-phone/brief",
+        desc: "Behind-the-scenes simplification & Hindi IVR script (telephony system handles actual calls).",
+        fields: [
+          { name: "raw_requirement", label: "Customer Requirement", type: "textarea", value: "Palasia me kitchen ka nal tapak raha hai, aaj shaam tak plumber chahiye." },
+          { name: "worker_skill_notes", label: "Worker Skill Notes (optional)", type: "text", value: "nal fitting, pipe leakage, motor pump" }
+        ]
+      }
+    ];
+
+    let activePanel = PANELS[0];
+    const tabsEl = document.getElementById("tabs");
+    const formEl = document.getElementById("formContainer");
+    const outputEl = document.getElementById("outputBox");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function renderTabs() {
+      tabsEl.innerHTML = "";
+      PANELS.forEach((p) => {
+        const btn = document.createElement("button");
+        btn.className = "tab-btn" + (p.id === activePanel.id ? " active" : "");
+        btn.textContent = p.label;
+        btn.onclick = () => { activePanel = p; renderTabs(); renderForm(); };
+        tabsEl.appendChild(btn);
+      });
+    }
+
+    function renderForm() {
+      document.getElementById("panelTitle").textContent = activePanel.label;
+      document.getElementById("panelDesc").textContent = activePanel.desc;
+      formEl.innerHTML = "";
+      activePanel.fields.forEach((f) => {
+        const lbl = document.createElement("label");
+        lbl.textContent = f.label;
+        formEl.appendChild(lbl);
+        let input;
+        if (f.type === "textarea") {
+          input = document.createElement("textarea");
+          input.value = f.value;
+        } else if (f.type === "select") {
+          input = document.createElement("select");
+          f.options.forEach((opt) => {
+            const o = document.createElement("option");
+            o.value = opt;
+            o.textContent = opt;
+            if (opt === f.value) o.selected = true;
+            input.appendChild(o);
+          });
+        } else {
+          input = document.createElement("input");
+          input.type = "text";
+          input.value = f.value;
+        }
+        input.id = "field_" + f.name;
+        formEl.appendChild(input);
+      });
+      outputEl.textContent = "Ready. Click 'Run via Secure Backend'.";
+    }
+
+    submitBtn.onclick = async () => {
+      submitBtn.disabled = true;
+      outputEl.textContent = "Calling backend API...";
+      const payload = {};
+      activePanel.fields.forEach((f) => {
+        const val = document.getElementById("field_" + f.name).value.trim();
+        if (val) payload[f.name] = val;
+      });
+      try {
+        const res = await fetch(activePanel.endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        outputEl.textContent = JSON.stringify(data, null, 2);
+      } catch (err) {
+        outputEl.textContent = "Request failed: " + err.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    };
+
+    async function checkHealth() {
+      const badge = document.getElementById("statusBadge");
+      try {
+        const res = await fetch("/api/health?probe=true");
+        const data = await res.json();
+        if (data.gemini_connected) {
+          badge.className = "status-pill status-live";
+          badge.textContent = `Live Gemini: ${data.active_model}`;
+        } else {
+          badge.className = "status-pill status-err";
+          badge.textContent = `Degraded (${data.mode}): ${data.message}`;
+        }
+      } catch {
+        badge.className = "status-pill status-err";
+        badge.textContent = "Backend unreachable";
+      }
+    }
+
+    renderTabs();
+    renderForm();
+    checkHealth();
+  </script>
+</body>
+</html>

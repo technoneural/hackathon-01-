@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "source": "KaamNexa Local Rate Card Benchmark (Indore / Bhopal / Jaipur Tier-2 Cities)",
+    "currency": "INR",
+    "last_updated": "2026-11",
+    "note": "Indicative labor charges only; spare parts/materials excluded unless stated."
+  },
+  "rates": [
+    {
+      "service_key": "ceiling_fan_repair_or_install",
+      "category": "Electrical Repair",
+      "keywords": ["fan", "ceiling fan", "pankha", "regulator", "switch", "board", "electrician"],
+      "min_inr": 200,
+      "max_inr": 450,
+      "unit": "per visit / per fan",
+      "cities": ["Indore", "Bhopal", "Jaipur", "Jabalpur"]
+    },
+    {
+      "service_key": "switchboard_socket_repair",
+      "category": "Electrical Repair",
+      "keywords": ["switch", "socket", "mcb", "wiring", "short circuit", "bijli"],
+      "min_inr": 150,
+      "max_inr": 500,
+      "unit": "per point / visit",
+      "cities": ["Indore", "Bhopal", "Jaipur", "Jabalpur"]
+    },
+    {
+      "service_key": "plumbing_tap_pipe_leak",
+      "category": "Plumbing",
+      "keywords": ["tap", "nal", "pipe", "leak", "leakage", "plumber", "sink", "bathroom"],
+      "min_inr": 200,
+      "max_inr": 600,
+      "unit": "per repair",
+      "cities": ["Indore", "Bhopal", "Jaipur", "Jabalpur"]
+    },
+    {
+      "service_key": "interior_wall_painting",
+      "category": "Painting",
+      "keywords": ["paint", "painting", "putty", "wall", "rang", "putai", "painter"],
+      "min_inr": 10,
+      "max_inr": 24,
+      "unit": "per sq ft (labor only)",
+      "cities": ["Indore", "Bhopal", "Jaipur", "Jabalpur"]
+    },
+    {
+      "service_key": "carpentry_door_furniture_repair",
+      "category": "Carpentry",
+      "keywords": ["door", "darwaza", "lock", "hinge", "cupboard", "furniture", "carpenter", "badhai"],
+      "min_inr": 250,
+      "max_inr": 800,
+      "unit": "per repair",
+      "cities": ["Indore", "Bhopal", "Jaipur", "Jabalpur"]
+    },
+    {
+      "service_key": "ac_servicing_and_gas",
+      "category": "Appliance Repair",
+      "keywords": ["ac", "air conditioner", "cooling", "service", "filter"],
+      "min_inr": 450,
+      "max_inr": 900,
+      "unit": "per standard servicing",
+      "cities": ["Indore", "Bhopal", "Jaipur", "Jabalpur"]
+    }
+  ]
+}
